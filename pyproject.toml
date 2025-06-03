@@ -3,29 +3,31 @@ name = "educational-data-log-analysis"
 version = "1.0.0"
 description = "Learning platform logs from the Open University and a Moodle installation modelled as a DuckDB warehouse and analysed in SQL, covering sessions, dedication time, engagement segments, weekly cohort retention and an early warning model checked on later course runs."
 readme = "README.md"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.12"
 authors = [{ name = "Sharleen Mwikali Muoki" }]
 dependencies = [
-    "duckdb>=1.1",
+    "duckdb>=1.3",
     "ipykernel>=6.29",
     "ipywidgets>=8.1",
-    "matplotlib>=3.9",
+    "matplotlib>=3.10",
     "nbclient>=0.10",
     "nbformat>=5.10",
-    "numpy>=2.1",
+    "numpy>=2.2",
     "pandas>=2.2",
-    "scikit-learn>=1.5",
+    "scikit-learn>=1.6",
     "seaborn>=0.13",
-    "threadpoolctl>=3.5",
+    "threadpoolctl>=3.6",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.2",
+    "ruff>=0.11",
 ]
 
 [tool.uv]
 package = false
-dev-dependencies = [
-    "pre-commit>=3.8",
-    "ruff>=0.6",
-]
-exclude-newer = "2024-09-28T00:00:00Z"
+exclude-newer = "2025-05-30T00:00:00Z"
 
 [tool.ruff]
 line-length = 100
