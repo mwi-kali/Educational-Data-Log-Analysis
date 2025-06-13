@@ -1,0 +1,55 @@
+round,duckdb_version,step,median_seconds,peak_memory_mb,warehouse_file_mb
+1,1.1.1,load and checkpoint,1.9998,168.2,18.36
+1,1.2.2,load and checkpoint,2.4689,282.5,18.62
+1,1.3.0,load and checkpoint,1.3766,431.7,18.62
+1,1.1.1,repeated click keys,0.0630,96.0,
+1,1.2.2,repeated click keys,0.0580,91.7,
+1,1.3.0,repeated click keys,0.0580,98.6,
+1,1.1.1,dense learner week fact,0.1292,179.3,
+1,1.2.2,dense learner week fact,0.1336,156.3,
+1,1.3.0,dense learner week fact,0.1390,163.2,
+1,1.1.1,quality rules,0.1943,227.4,
+1,1.2.2,quality rules,0.1955,204.6,
+1,1.3.0,quality rules,0.1714,209.9,
+1,1.1.1,Moodle sessions,0.0774,100.2,
+1,1.2.2,Moodle sessions,0.0815,95.8,
+1,1.3.0,Moodle sessions,0.0645,98.8,
+1,1.1.1,week 8 features,0.4526,664.1,
+1,1.2.2,week 8 features,0.4868,420.0,
+1,1.3.0,week 8 features,0.4911,442.4,
+2,1.1.1,load and checkpoint,2.0514,179.2,18.36
+2,1.2.2,load and checkpoint,2.5059,270.6,18.62
+2,1.3.0,load and checkpoint,1.4058,437.0,18.89
+2,1.1.1,repeated click keys,0.0662,101.2,
+2,1.2.2,repeated click keys,0.0498,92.4,
+2,1.3.0,repeated click keys,0.0545,93.0,
+2,1.1.1,dense learner week fact,0.1167,184.5,
+2,1.2.2,dense learner week fact,0.1299,144.8,
+2,1.3.0,dense learner week fact,0.1291,158.8,
+2,1.1.1,quality rules,0.1787,210.7,
+2,1.2.2,quality rules,0.1770,203.7,
+2,1.3.0,quality rules,0.1573,239.2,
+2,1.1.1,Moodle sessions,0.0738,102.8,
+2,1.2.2,Moodle sessions,0.0775,102.2,
+2,1.3.0,Moodle sessions,0.0779,100.3,
+2,1.1.1,week 8 features,0.4063,678.3,
+2,1.2.2,week 8 features,0.4693,358.1,
+2,1.3.0,week 8 features,0.4781,470.0,
+3,1.1.1,load and checkpoint,2.1221,173.0,18.36
+3,1.2.2,load and checkpoint,2.5606,292.3,18.62
+3,1.3.0,load and checkpoint,1.3460,461.3,18.89
+3,1.1.1,repeated click keys,0.0550,101.1,
+3,1.2.2,repeated click keys,0.0497,92.8,
+3,1.3.0,repeated click keys,0.0517,90.8,
+3,1.1.1,dense learner week fact,0.1129,174.8,
+3,1.2.2,dense learner week fact,0.1284,148.7,
+3,1.3.0,dense learner week fact,0.1341,146.1,
+3,1.1.1,quality rules,0.1651,214.8,
+3,1.2.2,quality rules,0.1581,196.9,
+3,1.3.0,quality rules,0.1519,206.5,
+3,1.1.1,Moodle sessions,0.0767,100.6,
+3,1.2.2,Moodle sessions,0.0789,96.8,
+3,1.3.0,Moodle sessions,0.0575,96.6,
+3,1.1.1,week 8 features,0.3928,685.8,
+3,1.2.2,week 8 features,0.4496,431.1,
+3,1.3.0,week 8 features,0.4491,404.1,

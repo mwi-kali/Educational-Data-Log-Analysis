@@ -174,6 +174,121 @@ The published CSV is 8,184,288 bytes, so it is committed whole and gzipped with 
 
 The README of the record says the logs cover one term from September to December, and the timestamps read as the last quarter of 1977. The dates were shifted during anonymisation. The notebooks use time since each course's first event, the hour of day in UTC and the weekday, and treat the hour and weekday as patterns. The record has no final results, so Moodle stands in for sessions and timing and never for outcomes.
 
+## DuckDB version benchmark (`duckdb_version_benchmark.csv`)
+
+| | |
+|---|---|
+| Files | `data/duckdb_version_benchmark.csv` (54 rows, 2,286 bytes), committed |
+| Source | measured for this project on June 12, 2025, on a 10 core Apple silicon laptop |
+| What it is | the time and peak memory of the warehouse load and of five of the heaviest queries under DuckDB 1.1.1, 1.2.2 and 1.3.0, read by the notebook on what DuckDB 1.3 changes |
+| Terms | measurements made for this project, with no third party terms |
+
+Each DuckDB version was installed alone in a fresh virtual environment beside Python 3.13.3, so the only thing that differs between the runs is DuckDB. The SQL is read from the notebooks themselves, the load from the warehouse notebook, the session query from the sessions notebook and the week 8 feature query from the early warning notebook, so the benchmark times exactly what the notebooks run. DuckDB used its default of one thread per core.
+
+* The load step rebuilds `warehouse.duckdb` from the committed CSV files five times in one process, with a `CHECKPOINT` at the end of each build, and records the median time, the growth of the process's peak resident memory over the five builds and the size of the file.
+* Each query step opens the file built by the same version read only, runs the query once to record the growth of peak resident memory, then runs it seven more times and records the median time.
+* Every step runs in a new process. The three versions take turns at each step, and the whole set ran three times, so each version and step has three rows. The notebook takes the median over the rounds.
+
+```python
+import json, os, re, resource, statistics, sys, time
+from pathlib import Path
+
+import duckdb
+
+PROJECT, WORK, STEP = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), sys.argv[3]
+NB = PROJECT / "notebooks"
+
+
+def cells(name):
+    nb = json.loads((NB / f"Educational_Data_Log_Analysis_{name}.ipynb").read_text())
+    return ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
+
+
+def string_constant(text, name):
+    for source in text:
+        m = re.search(name + r' = """(.*?)"""', source, re.S)
+        if m:
+            return m.group(1)
+    raise KeyError(name)
+
+
+def executed_sql(source):
+    return re.search(r'con\.execute\("""(.*?)"""\)', source, re.S).group(1)
+
+
+warehouse = cells("Building_the_Warehouse")
+LOAD = [
+    executed_sql(next(s for s in warehouse if marker in s))
+    for marker in ("CREATE TABLE courses AS", "CREATE TABLE moodle_raw AS",
+                   "CREATE VIEW dim_course_run AS", "CREATE VIEW quality_checks AS")
+]
+SESSION_SQL = string_constant(cells("Sessions_and_Dedication_Time"), "SESSION_SQL")
+early = cells("Early_Warning")
+LABELLED = executed_sql(next(s for s in early if "CREATE TEMP VIEW labelled" in s))
+FEATURE_SQL = string_constant(early, "FEATURE_SQL")
+QUERIES = {
+    "repeated click keys": """
+        SELECT copies, count(*) FROM (
+            SELECT module, presentation, id_student, id_site, day, count(*) AS copies
+            FROM student_vle GROUP BY ALL) GROUP BY copies""",
+    "dense learner week fact": "SELECT count(*), sum(clicks), sum(active::INTEGER) FROM fact_learner_week",
+    "quality rules": "SELECT * FROM quality_checks",
+    "Moodle sessions": f"SELECT count(DISTINCT (learner_id, course, session_no)) FROM ({SESSION_SQL})",
+    "week 8 features": FEATURE_SQL,
+}
+
+
+def peak_mb():
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20
+
+
+os.chdir(NB)
+db = WORK / f"warehouse_{duckdb.__version__}.duckdb"
+if STEP == "build":
+    before, times = peak_mb(), []
+    for _ in range(5):
+        db.unlink(missing_ok=True)
+        con = duckdb.connect(str(db))
+        con.execute("SET enable_progress_bar = false")
+        start = time.perf_counter()
+        for sql in LOAD:
+            con.execute(sql)
+        con.execute("CHECKPOINT")
+        times.append(time.perf_counter() - start)
+        con.close()
+    row = {"step": "load and checkpoint", "seconds": statistics.median(times),
+           "peak_mb": peak_mb() - before, "file_mb": db.stat().st_size / 1e6}
+else:
+    name = sys.argv[4]
+    con = duckdb.connect(str(db), read_only=True)
+    con.execute("SET enable_progress_bar = false")
+    con.execute(LABELLED)
+    con.execute("SET VARIABLE week = 8")
+    con.execute("SET VARIABLE session_gap = INTERVAL 30 MINUTE")
+    before = peak_mb()
+    con.sql(QUERIES[name]).fetchall()
+    peak, times = peak_mb() - before, []
+    for _ in range(7):
+        start = time.perf_counter()
+        con.sql(QUERIES[name]).fetchall()
+        times.append(time.perf_counter() - start)
+    row = {"step": name, "seconds": statistics.median(times), "peak_mb": peak}
+print(json.dumps({"version": duckdb.__version__, **row}))
+```
+
+### Columns
+
+| Column | Meaning |
+|---|---|
+| `round` | 1 to 3, the pass over all versions and steps |
+| `duckdb_version` | `1.1.1`, `1.2.2` or `1.3.0` |
+| `step` | `load and checkpoint`, `repeated click keys`, `dense learner week fact`, `quality rules`, `Moodle sessions` or `week 8 features` |
+| `median_seconds` | median wall clock time of the step |
+| `peak_memory_mb` | growth of the process's peak resident memory during the step, in MB of 2^20 bytes |
+| `warehouse_file_mb` | size of the warehouse file after the load, in MB of 10^6 bytes, empty for the query steps |
+
+Timings depend on the machine. The ratios between versions are the useful part, and a rerun on other hardware should be compared as ratios.
+
 ## Looked at and not used
 
 * The full OULAD click table. Committing it would take about 35 MB of gzipped files, and the eight runs kept here are enough for every question in the notebooks.
